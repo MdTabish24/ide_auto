@@ -1,0 +1,1294 @@
+
+DEPARTMENT OF COMPUTER SCIENCE
+M.Sc. Computer Science – Part I
+Semester I  |  Academic Year 2026–27
+
+PRACTICAL MANUAL
+COMPUTATIONAL INTELLIGENCE
+
+
+Name of the Student :	Yogesh Pundlik Patil
+Roll No. :	26
+Exam Seat No. :	13268425
+Batch / Division :	
+Name of the College :	B. K. Birla College Of Arts, Science & Commerce, Kalyan
+
+ 
+CERTIFICATE
+This is to certify that Mr. Yogesh Pundlik Patil of M.Sc. Computer Science Part-I, Roll No. 26, Exam Seat No. 13268425 has satisfactorily completed the practicals of the subject Computational Intelligence in Semester I during the Academic Year 2026–27, as prescribed by the University.
+
+Subject Teacher	Head of Department	External Examiner
+
+Date :  ____ / ____ / ________	Place : Kalyan
+ 
+INDEX
+Computational Intelligence – Practical List (M.Sc. CS Part-I, Semester I)
+Sr. No.	Title of the Practical	Page No.	Date	Teacher’s Sign
+1	A* Search and Pathfinding Using Python	1		
+2	Game Playing Using Minimax and Alpha-Beta Pruning	11		
+3	Expert System Using Forward and Backward Chaining	20		
+4	Employee Shift Scheduling Using Genetic Algorithm	25		
+5	Knowledge Representation and Logical Inference Using Prolog	31		
+6	Fuzzy Logic Controller Design Using MATLAB	38		
+
+Total practicals: 6          Journal completed on: ____ / ____ / ________          Teacher’s Signature: ______________
+General Instructions and Requirements
+1. Software Requirements
+•	Python 3 with a code editor or IDE for Practicals 1–4; Pygame is required for the A* navigator.
+•	SWI-Prolog for the facts, rules, recursion and inference programs in Practical 5.
+•	MATLAB for Practical 6. The supplied controller computes membership degrees and weighted-average output directly, without requiring a fuzzy-logic toolbox.
+2. Programs Included in this Manual
+Practical	Program / Problem	Environment
+1	Graph search and an interactive A* grid navigator	Python and Pygame
+2	Tic-Tac-Toe using OOP, Minimax and Alpha-Beta Pruning	Python
+3	Vehicle troubleshooting using forward and backward chaining	Python
+4	Weekly employee shift scheduling using a Genetic Algorithm	Python
+5	Eight programs on facts, rules, recursion, lists and inference	SWI-Prolog
+6	Temperature-based fan-speed control	MATLAB
+3. Journal Preparation and Verification
+•	Write the performance date for each practical and obtain the subject teacher’s signature.
+•	Study each program, its supplied output and its conclusion before the practical examination.
+•	The supplied output images are retained under the corresponding practical and program labels.
+•	Run Python and MATLAB programs in their stated environment; load each Prolog experiment as a separate source file.
+4. Points to Remember
+•	The Genetic Algorithm is randomized, so schedules and fitness values may differ between runs.
+•	For game-playing programs, the displayed result depends on the sequence of moves.
+•	Keep Python indentation and Prolog punctuation unchanged when entering the supplied code.
+ 
+Practical No. 1: A* Search and Pathfinding Using Python
+Date of Performance : 	
+Aim:
+To implement A* graph search using an object-oriented Python approach and apply it to an interactive pathfinding navigator.
+Theoretical Background:
+Definition of A* Algorithm
+The A* (A-Star) algorithm is an informed search algorithm used to find the shortest path between a start node and a goal node. It combines the actual cost from the start node with an estimated cost to the goal, making it more efficient than many other search algorithms.
+It uses the evaluation function:
+f(n) = g(n) + h(n)
+Where
+f(n) = Total estimated cost of the solution through node n
+g(n) = Actual cost from the start node to node n
+h(n) = Heuristic estimate of the cost from node n to the goal
+Features of A* Algorithm
+Finds the shortest (optimal) path if the heuristic is admissible.
+Uses both actual cost and heuristic estimate.
+Complete algorithm (finds a solution if one exists).
+Efficient compared to uninformed search algorithms.
+Widely used in pathfinding and graph traversal.
+Expands fewer nodes than Dijkstra's algorithm when a good heuristic is used.
+Working of A* Algorithm
+Start by adding the initial node to the Open List.
+Select the node with the lowest f(n) value.
+If the selected node is the goal, stop and reconstruct the path.
+Otherwise, move the node to the Closed List.
+Generate all neighboring nodes.
+Calculate g(n), h(n), and f(n) for each neighbor.
+Add new nodes to the Open List or update their costs if a better path is found.
+Repeat until the goal is reached or the Open List becomes empty.
+ 
+Source: - Internet
+Advantages of A* Algorithm
+Guarantees the shortest path (with an admissible heuristic).
+Faster than uninformed search methods.
+Reduces unnecessary node exploration.
+Works well for large maps and graphs.
+Flexible because different heuristics can be used for different problems.
+Limitations of A* Algorithm
+Requires a good heuristic to perform efficiently.
+Uses a large amount of memory because it stores explored nodes.
+Performance decreases on very large search spaces.
+Can be slow if the heuristic is poor or inaccurate.
+More computationally expensive than simple search algorithms.
+Applications of A* Algorithm
+GPS navigation and route planning.
+Video game pathfinding for character movement.
+Robotics for autonomous navigation.
+Network routing and packet path optimization.
+Maze solving problems.
+Artificial Intelligence search problems.
+Logistics and transportation route optimization.
+Time Complexity of A* Search
+Complexity	Value
+Best Case	O(d) (with a perfect heuristic)
+Worst Case	O(bᵈ)
+Space Complexity	O(bᵈ)
+Problem / Implementation Description:
+The first program searches a directed weighted graph from A to G. The second program provides a 40 × 40 interactive grid with start, goal and obstacle cells.
+Code:
+Part A: Object-Oriented A* Graph Search
+import heapq
+class Node:
+    def __init__(self, name):
+        self.name = name
+        self.g = float('inf')
+        self.h = 0
+        self.f = float('inf')
+        self.parent = None
+class AStar:
+    def __init__(self, graph, heuristic):
+        self.graph = graph
+        self.heuristic = heuristic
+    def search(self, start, goal):
+        nodes = {
+            vertex: Node(vertex)
+            for vertex in self.graph
+        }
+        nodes[start].g = 0
+        nodes[start].h = self.heuristic[start]
+        nodes[start].f = nodes[start].h
+        open_list = []
+        heapq.heappush(open_list, (nodes[start].f, start))
+        closed_list = set()
+        while open_list:
+            _, current = heapq.heappop(open_list)
+            if current in closed_list:
+                continue
+            if current == goal:
+                return self.get_path(nodes[goal])
+            closed_list.add(current)
+            for neighbor, cost in self.graph[current]:
+                if neighbor in closed_list:
+                    continue
+                new_g = nodes[current].g + cost
+                if new_g < nodes[neighbor].g:
+                    nodes[neighbor].g = new_g
+                    nodes[neighbor].h = self.heuristic[neighbor]
+                    nodes[neighbor].f = (
+                        new_g + nodes[neighbor].h
+                    )
+                    nodes[neighbor].parent = nodes[current]
+                    heapq.heappush(
+                        open_list,
+                        (nodes[neighbor].f, neighbor)
+                    )
+        return None
+    def get_path(self, node):
+        path = []
+        while node:
+            path.append(node.name)
+            node = node.parent
+        return path[::-1]
+# Graph representation
+graph = {
+    'A': [('B', 1), ('C', 4)],
+    'B': [('D', 2), ('E', 5)],
+    'C': [('F', 3)],
+    'D': [('G', 6)],
+    'E': [('G', 1)],
+    'F': [('G', 2)],
+    'G': []
+}
+# Heuristic values
+heuristic = {
+    'A': 7, 'B': 6, 'C': 4,
+    'D': 4, 'E': 2, 'F': 1, 'G': 0
+}
+astar = AStar(graph, heuristic)
+path = astar.search('A', 'G')
+print("Shortest Path:", path)
+Part B: Interactive A* Pathfinding Navigator
+import pygame
+import random
+import heapq
+pygame.init()
+W, H, N = 800, 800, 40
+CELL = W // N
+win = pygame.display.set_mode((W, H))
+pygame.display.set_caption("A* Pathfinding Navigator")
+clock = pygame.time.Clock()
+
+WHITE = (255, 255, 255)
+GREEN = (46, 204, 113)
+RED = (231, 76, 60)
+BLUE = (52, 152, 219)
+LIGHT_BLUE = (174, 214, 241)
+YELLOW = (241, 196, 15)
+WALL = (44, 62, 80)
+GREY = (200, 200, 200)
+
+start = None
+end = None
+walls = set()
+visited = set()
+frontier = set()
+path = set()
+def draw():
+    win.fill(WHITE)
+
+    for r in range(N):
+        for c in range(N):
+            p = (r, c)
+            color = WHITE
+
+            if p in walls:
+                color = WALL
+            if p in visited:
+                color = BLUE
+            if p in frontier:
+                color = LIGHT_BLUE
+            if p in path:
+                color = YELLOW
+            if p == start:
+                color = GREEN
+            if p == end:
+                color = RED
+
+            pygame.draw.rect(
+                win, color,
+                (c * CELL, r * CELL, CELL, CELL)
+            )
+            pygame.draw.rect(
+                win, GREY,
+                (c * CELL, r * CELL, CELL, CELL), 1
+            )
+
+    pygame.display.update()
+def heuristic(a, b):
+    return abs(a[0] - b[0]) + abs(a[1] - b[1])
+def astar():
+    visited.clear()
+    frontier.clear()
+    path.clear()
+    if start is None or end is None:
+        return
+    queue = [(heuristic(start, end), 0, start)]
+    came = {}
+    cost = {start: 0}
+    added = {start}
+    while queue:
+        for event in pygame.event.get():
+            if event.type == pygame.QUIT:
+                pygame.quit()
+                raise SystemExit
+
+        _, g, cur = heapq.heappop(queue)
+        if cur in visited:
+            continue
+        visited.add(cur)
+        frontier.discard(cur)
+        if cur == end:
+            while cur in came:
+                path.add(cur)
+                cur = came[cur]
+
+            path.discard(start)
+            draw()
+            return
+
+        for dr, dc in [(1, 0), (-1, 0), (0, 1), (0, -1)]:
+            nxt = (cur[0] + dr, cur[1] + dc)
+
+            if not (0 <= nxt[0] < N and 0 <= nxt[1] < N):
+                continue
+
+            if nxt in walls or nxt in visited:
+                continue
+
+            new_cost = cost[cur] + 1
+
+            if new_cost < cost.get(nxt, float("inf")):
+                cost[nxt] = new_cost
+                came[nxt] = cur
+
+                heapq.heappush(
+                    queue,
+                    (new_cost + heuristic(nxt, end), new_cost, nxt)
+                )
+                added.add(nxt)
+                frontier.add(nxt)
+
+        draw()
+        clock.tick(60)
+    print("No path found!")
+running = True
+
+while running:
+    clock.tick(60)
+    draw()
+    for event in pygame.event.get():
+        if event.type == pygame.QUIT:
+            running = False
+        elif event.type == pygame.MOUSEBUTTONDOWN:
+            c, r = event.pos[0] // CELL, event.pos[1] // CELL
+            p = (r, c)
+            if event.button == 1:
+                if start is None:
+                    start = p
+                elif end is None and p != start:
+                    end = p
+                elif p not in (start, end):
+                    walls.add(p)
+
+            elif event.button == 3:
+                walls.discard(p)
+                visited.discard(p)
+                frontier.discard(p)
+                path.discard(p)
+
+                if p == start:
+                    start = None
+                if p == end:
+                    end = None
+
+        elif event.type == pygame.KEYDOWN:
+            if event.key == pygame.K_ESCAPE:
+                running = False
+            elif event.key == pygame.K_SPACE:
+                astar()
+            elif event.key == pygame.K_c:
+                start = end = None
+                walls.clear()
+                visited.clear()
+                frontier.clear()
+                path.clear()
+            elif event.key == pygame.K_r:
+                visited.clear()
+                frontier.clear()
+                path.clear()
+            elif event.key == pygame.K_g:
+                walls = {
+                    (r, c)
+                    for r in range(N)
+                    for c in range(N)
+                    if (r, c) not in (start, end)
+                    and random.random() < 0.28
+                }
+                visited.clear()
+                frontier.clear()
+                path.clear()
+
+pygame.quit()
+Output:
+Part A: Object-Oriented A* Graph Search
+ 
+Part B: Interactive A* Pathfinding Navigator
+ 
+References:
+GeeksforGeeks, A Search Algorithm*. https://www.geeksforgeeks.org/a-search-algorithm/
+ChatGPT by OpenAI
+Claude by Anthropic
+Conclusion:
+A* combines the actual path cost g(n) with the heuristic estimate h(n) to guide search toward a goal. The object-oriented program finds a path through the supplied graph, and the grid application visualizes exploration and the selected route. An appropriate heuristic helps reduce unnecessary exploration.
+Date : 	     Teacher’s Signature : 	
+Practical No. 2: Game Playing Using Minimax and Alpha-Beta Pruning
+Date of Performance : 	
+Aim:
+To implement game-playing techniques using Object-Oriented Programming (OOP), the Minimax algorithm, and Alpha-Beta Pruning in Python, and to understand how these algorithms help an AI choose optimal moves in two-player games.
+Theoretical Background:
+Part A
+Definition
+Game playing in Artificial Intelligence: Game playing is an AI technique in which a computer evaluates possible moves and selects a suitable move to win or improve its chances of winning.
+Object-Oriented Programming (OOP): OOP is a programming approach that organizes code into classes and objects. It helps represent a game board, players, and game rules in a structured way.
+Features
+Represents the game using classes and objects.
+Supports two-player turn-based gameplay.
+Checks winning conditions and draws.
+Separates game logic from player interaction.
+Allows AI algorithms to select moves automatically.
+Minimax Algorithm
+Definition
+Minimax is a decision-making algorithm used in two-player, zero-sum games. It assumes that both players make the best possible moves.
+MAX player: Tries to maximize the score.
+MIN player: Tries to minimize the score.
+Working
+Generate the possible moves from the current game state.
+Explore future moves recursively.
+Assign a score to each terminal game state.
+MAX selects the highest score, while MIN selects the lowest.
+Choose the move with the best minimax value.
+Algorithm
+Start with the current game board.
+If the game is over, return its score.
+If it is MAX's turn, initialize the best score to negative infinity and select the maximum.
+If it is MIN's turn, initialize the best score to positive infinity and select the minimum.
+Repeat for all legal moves and return the best score.
+Part B: Alpha-Beta Pruning
+Definition
+Alpha-Beta Pruning is an optimization of the Minimax algorithm. It eliminates branches of the game tree that cannot influence the final decision. It produces the same optimal move as Minimax while potentially examining fewer game states.
+Features
+Reduces unnecessary search.
+Maintains the optimal result of Minimax.
+Uses two parameters: alpha and beta.
+Alpha represents the best value found so far for MAX.
+Beta represents the best value found so far for MIN.
+Prunes a branch when α ≥ β.
+Working
+Explore the game tree recursively.
+Update alpha when MAX finds a better score.
+Update beta when MIN finds a lower score.
+Stop exploring a branch when alpha is greater than or equal to beta.
+Return the best score found for the current position.
+Algorithm
+Evaluate whether the current game state is terminal.
+Return its score if the game has ended.
+For MAX, explore moves and update alpha with the highest score.
+For MIN, explore moves and update beta with the lowest score.
+If alpha becomes greater than or equal to beta, stop exploring the remaining moves.
+Return the best score.
+Advantages, Limitations and Applications
+Minimax Algorithm
+Advantages
+Finds an optimal move when both players play optimally.
+Simple to understand and implement.
+Suitable for turn-based, two-player games.
+Limitations
+Explores many game states.
+Becomes slow for games with large search trees.
+Requires considerable computation for deeper searches.
+Applications
+Tic-Tac-Toe
+Chess and checkers
+Connect Four
+Other competitive, turn-based games
+Alpha-Beta Pruning
+Advantages
+Reduces the number of game states evaluated.
+Gives the same optimal result as Minimax.
+Can search deeper in the same amount of time.
+Limitations
+Performance depends on the order in which moves are explored.
+Worst-case time complexity remains exponential.
+Implementation is slightly more complex than basic Minimax.
+Applications
+Chess engines
+Checkers programs
+Connect Four AI
+Game-playing decision systems
+Difference between Minimax and Alpha-Beta Pruning
+Basis	Minimax	Alpha-Beta Pruning
+Meaning	Searches for the optimal move	Optimizes Minimax by pruning branches
+Search	Explores all relevant states to the chosen depth	Skips branches that cannot affect the decision
+Parameters	MAX and MIN scores	MAX, MIN, alpha and beta
+Efficiency	Can be slower	Usually faster
+Best-case time	O(bᵈ)	O(bᵈᐟ²) with ideal move ordering
+Worst-case time	O(bᵈ)	O(bᵈ)
+Optimal decision	Yes, under standard assumptions	Same as Minimax
+Implementation	Relatively simple	Slightly more complex
+Here, b is the branching factor (number of possible moves per state), and d is the search depth.
+Problem / Implementation Description:
+Three Tic-Tac-Toe programs demonstrate a two-player OOP implementation, an AI using Minimax, and an AI using Alpha-Beta Pruning. In the AI programs, the human plays X and the AI plays O.
+Code:
+Part A: Tic-Tac-Toe Using OOP
+class TicTacToe:
+    def __init__(self):
+        self.board = [" "] * 9
+    def display(self):
+        for i in range(0, 9, 3):
+            print(" | ".join(self.board[i:i+3]))
+            if i < 6:
+                print("--+---+--")
+    def move(self, pos, player):
+        if 0 <= pos < 9 and self.board[pos] == " ":
+            self.board[pos] = player
+            return True
+        return False
+    def winner(self):
+        lines = [(0,1,2), (3,4,5), (6,7,8),(0,3,6), (1,4,7), (2,5,8),(0,4,8), (2,4,6)]
+        for a, b, c in lines:
+            if self.board[a] == self.board[b] == self.board[c] != " ":
+                return self.board[a]
+        return None
+    def play(self):
+        player = "X"
+        while " " in self.board and not self.winner():
+            self.display()
+            try:
+                pos = int(input(f"Player {player}, enter position (1-9): ")) - 1
+            except ValueError:
+                print("Enter a number from 1 to 9.")
+                continue
+            if self.move(pos, player):
+                player = "O" if player == "X" else "X"
+            else:
+                print("Invalid position. Try again.")
+        self.display()
+        print("Winner:", self.winner() or "Draw")
+game = TicTacToe()
+game.play()
+Part B: Tic-Tac-Toe Using Minimax
+def winner(b):
+    lines = [(0,1,2), (3,4,5), (6,7,8),
+             (0,3,6), (1,4,7), (2,5,8),
+             (0,4,8), (2,4,6)]
+    for a, c, d in lines:
+        if b[a] == b[c] == b[d] != " ":
+            return b[a]
+    return None
+def minimax(b, is_max):
+    w = winner(b)
+    if w == "O":
+        return 1
+    if w == "X":
+        return -1
+    if " " not in b:
+        return 0
+    scores = []
+    for i in range(9):
+        if b[i] == " ":
+            b[i] = "O" if is_max else "X"
+            scores.append(minimax(b, not is_max))
+            b[i] = " "
+    return max(scores) if is_max else min(scores)
+def display(b):
+    for i in range(0, 9, 3):
+        print(" | ".join(b[i:i+3]))
+        if i < 6:
+            print("--+---+--")
+board = [" "] * 9
+while not winner(board) and " " in board:
+    display(board)
+
+    try:
+        pos = int(input("Enter position 1-9: ")) - 1
+    except ValueError:
+        print("Enter a valid number.")
+        continue
+    if not 0 <= pos < 9 or board[pos] != " ":
+        print("Invalid move!")
+        continue
+    board[pos] = "X"
+    if winner(board) or " " not in board:
+        break
+    best_score = float("-inf")
+    best_move = None
+    for i in range(9):
+        if board[i] == " ":
+            board[i] = "O"
+            score = minimax(board, False)
+            board[i] = " "
+            if score > best_score:
+                best_score = score
+                best_move = i
+    board[best_move] = "O"
+display(board)
+print("Result:", winner(board) or "Draw")
+Part C: Tic-Tac-Toe Using Alpha-Beta Pruning
+def winner(b):
+    lines = [(0,1,2), (3,4,5), (6,7,8),
+             (0,3,6), (1,4,7), (2,5,8),
+             (0,4,8), (2,4,6)]
+    for a, c, d in lines:
+        if b[a] == b[c] == b[d] != " ":
+            return b[a]
+    return None
+def alphabeta(b, is_max, alpha, beta):
+    w = winner(b)
+    if w == "O":
+        return 1
+    if w == "X":
+        return -1
+    if " " not in b:
+        return 0
+    if is_max:
+        best = float("-inf")
+        for i in range(9):
+            if b[i] == " ":
+                b[i] = "O"
+                best = max(best, alphabeta(b, False, alpha, beta))
+                b[i] = " "
+                alpha = max(alpha, best)
+                if alpha >= beta:
+                    break
+        return best
+    else:
+        best = float("inf")
+        for i in range(9):
+            if b[i] == " ":
+                b[i] = "X"
+                best = min(best, alphabeta(b, True, alpha, beta))
+                b[i] = " "
+                beta = min(beta, best)
+                if alpha >= beta:
+                    break
+        return best
+def display(b):
+    for i in range(0, 9, 3):
+        print(" | ".join(b[i:i+3]))
+        if i < 6:
+            print("--+---+--")
+board = [" "] * 9
+while not winner(board) and " " in board:
+    display(board)
+    try:
+        pos = int(input("Enter position 1-9: ")) - 1
+    except ValueError:
+        print("Enter a valid number.")
+        continue
+    if not 0 <= pos < 9 or board[pos] != " ":
+        print("Invalid move!")
+        continue
+    board[pos] = "X"
+    if winner(board) or " " not in board:
+        break
+    best_score = float("-inf")
+    best_move = None
+    for i in range(9):
+        if board[i] == " ":
+            board[i] = "O"
+            score = alphabeta(
+                board, False, float("-inf"), float("inf")
+            )
+            board[i] = " "
+            if score > best_score:
+                best_score = score
+                best_move = i
+    board[best_move] = "O"
+display(board)
+print("Result:", winner(board) or "Draw")
+Output:
+Part A: Tic-Tac-Toe Using OOP
+ 
+Part B: Tic-Tac-Toe Using Minimax
+ 
+Part C: Tic-Tac-Toe Using Alpha-Beta Pruning
+ 
+Conclusion:
+In this practical, game playing was implemented using Object-Oriented Programming, followed by the Minimax algorithm and Alpha-Beta Pruning. Minimax selects an optimal move by considering the possible decisions of both players. Alpha-Beta Pruning improves search efficiency by eliminating branches that cannot influence the final decision, while preserving the optimal result. These techniques are important foundations for developing intelligent game-playing systems.
+Date : 	     Teacher’s Signature : 	
+Practical No. 3: Expert System Using Forward and Backward Chaining
+Date of Performance : 	
+Aim:
+To implement an expert system using forward chaining and backward chaining in Python and understand how these inference techniques derive conclusions from facts and rules.
+Theoretical Background:
+Definition
+An Expert System is an Artificial Intelligence program that uses a knowledge base and an inference engine to solve problems or provide decisions in a specific domain, similar to a human expert.
+Components of an Expert System
+Knowledge Base: Stores facts and IF–THEN rules.
+Inference Engine: Applies rules to facts to derive conclusions.
+Working Memory: Stores the available facts and newly derived facts.
+User Interface: Allows users to enter facts or goals and view results.
+Explanation Facility: Explains how a conclusion was reached.
+Features
+Uses stored knowledge and logical rules.
+Provides consistent conclusions from the same facts and rules.
+Can solve problems in a specific domain.
+Supports automated reasoning.
+Separates knowledge from the inference mechanism.
+Part A — Expert System Using Forward Chaining
+Definition
+Forward chaining is a data-driven inference technique that starts with known facts and repeatedly applies IF–THEN rules to derive new facts until a goal is reached or no more rules can be applied.
+Working
+Start with the initial facts provided by the user.
+Check which rules have all their conditions satisfied.
+Apply matching rules to generate new facts.
+Repeat the process using the updated facts.
+Stop when no new facts can be generated.
+Algorithm
+Initialize the fact set and rule base.
+Set a flag to indicate whether new facts were added.
+Examine each rule.
+If all conditions of a rule are true, add its conclusion to the fact set.
+Repeat while new facts are being added.
+Display the final facts and conclusions.
+Example: A simple expert system for identifying a possible vehicle starting problem.
+Advantages
+Automatically derives conclusions from known facts.
+Useful when many facts are available.
+Can discover multiple conclusions from the same knowledge base.
+Limitations
+May apply many irrelevant rules.
+Can require more processing when the rule base is large.
+May derive unnecessary facts if the rules are poorly designed.
+Applications
+Fault diagnosis
+Medical decision-support systems
+Industrial monitoring
+Equipment troubleshooting
+Rule-based recommendation systems
+Part B — Expert System Using Backward Chaining
+Definition
+Backward chaining is a goal-driven inference technique that starts with a goal or hypothesis and works backward through rules to determine whether the available facts support that goal.
+Working
+Select a goal to prove.
+Find a rule whose conclusion matches the goal.
+Check whether the conditions of that rule are true.
+If a condition is not already known, try to prove it using another rule.
+If all required conditions are satisfied, the goal is proved; otherwise, it fails.
+Algorithm
+Initialize the knowledge base and initial facts.
+Accept a goal from the user.
+Check whether the goal is already a known fact.
+Search for a rule that concludes the goal.
+Recursively prove the rule's conditions.
+Return success if all conditions are satisfied; otherwise, return failure.
+Advantages
+Focuses only on the goal being investigated.
+Avoids deriving unrelated conclusions.
+Useful for hypothesis testing and diagnosis.
+Limitations
+Can repeatedly examine the same conditions without additional loop handling.
+May be inefficient when many possible rules can prove a goal.
+Depends on having appropriate rules for the target goal.
+Applications
+Medical diagnosis
+Fault detection
+Troubleshooting systems
+Question-answering systems
+Theorem proving
+Difference between Forward and Backward Chaining
+Basis	Forward chaining	Backward chaining
+Approach	Data-driven	Goal-driven
+Starting point	Known facts	A target goal
+Direction	Facts → conclusions	Goal → supporting facts
+Main question	What can be concluded?	Can this goal be proved?
+Processing	Applies rules matching available facts	Searches for rules that support the goal
+Best suited for	Discovering possible conclusions	Verifying a specific hypothesis
+Example	Identify possible vehicle problems from symptoms	Check whether a battery problem explains a starting issue
+Problem / Implementation Description:
+The rule base represents battery and fuel problems. Forward chaining derives conclusions from battery_weak; backward chaining checks a user-supplied goal against the same facts and rules.
+Code:
+Part A: Forward Chaining
+rules = [
+    (["battery_weak"], "battery_problem"),
+    (["battery_problem"], "check_battery"),
+    (["fuel_empty"], "fuel_problem"),
+    (["fuel_problem"], "refill_fuel")]
+facts = {"battery_weak"}
+changed = True
+
+while changed:
+    changed = False
+
+    for conditions, result in rules:
+        if all(f in facts for f in conditions):
+            if result not in facts:
+                facts.add(result)
+                changed = True
+                print("Derived:", result)
+
+print("\nFinal Facts:")
+for fact in sorted(facts):
+    print(fact)
+Part B: Backward Chaining
+rules = [
+    (["battery_weak"], "battery_problem"),
+    (["battery_problem"], "check_battery"),
+    (["fuel_empty"], "fuel_problem"),
+    (["fuel_problem"], "refill_fuel")
+]
+
+facts = {"battery_weak"}
+
+def prove(goal):
+    if goal in facts:
+        return True
+
+    for conditions, result in rules:
+        if result == goal:
+            if all(prove(condition) for condition in conditions):
+                return True
+
+    return False
+
+goal = input("Enter goal to prove: ")
+
+if prove(goal):
+    print(goal, "is proved.")
+else:
+    print(goal, "cannot be proved.")
+Output:
+Part A: Forward Chaining
+ 
+Part B: Backward Chaining
+ 
+Conclusion:
+In this practical, two inference techniques used in expert systems were implemented using Python. Forward chaining starts with known facts and derives new conclusions, whereas backward chaining starts with a goal and searches for supporting facts and rules. Both techniques are useful for building rule-based AI systems, and the choice depends on whether the task requires discovering conclusions or proving a specific goal.
+Date : 	     Teacher’s Signature : 	
+Practical No. 4: Employee Shift Scheduling Using Genetic Algorithm
+Date of Performance : 	
+Aim:
+To implement a Genetic Algorithm in Python for employee shift scheduling by assigning employees to shifts while minimizing scheduling conflicts and balancing workloads.
+Theoretical Background:
+Definition
+A Genetic Algorithm (GA) is an optimization technique inspired by natural selection and biological evolution. It finds good solutions by repeatedly applying selection, crossover, and mutation to a population of candidate solutions.
+In employee shift scheduling, a candidate solution represents a complete schedule of employees assigned to shifts.
+Features
+Inspired by natural selection and evolution.
+Uses a population of possible schedules.
+Evaluates solutions using a fitness function.
+Uses selection, crossover, and mutation.
+Helps reduce scheduling conflicts.
+Can improve workload distribution.
+Does not guarantee the globally optimal solution.
+Concept
+Employee shift scheduling involves assigning employees to different shifts across several days. The schedule should minimize conflicts and distribute work fairly.
+In this practical, we use five employees, seven days, and three shifts per day: Morning, Evening, and Night.
+The Genetic Algorithm represents each schedule as a chromosome. Each gene identifies the employee assigned to one shift. The fitness function evaluates the schedule, and genetic operations generate improved candidate schedules.
+Working
+Initialize population: Generate random employee schedules.
+Calculate fitness: Evaluate scheduling conflicts and workload imbalance.
+Selection: Choose better schedules as parents.
+Crossover: Combine two parent schedules to create a child schedule.
+Mutation: Randomly change some employee assignments.
+Elitism: Preserve the best schedule for the next generation.
+Termination: Repeat until the fitness target is reached or the maximum number of generations is completed.
+Performance
+Let
+G = number of generations
+P = population size
+N = number of shift assignments
+E = number of employees
+Time complexity: Approximately O(GP(N+E)) for fitness evaluation and genetic operations, excluding the additional population sorting cost.
+Space complexity: O(PN) for storing the population of schedules.
+For this practical, P=50, G=200, and N=21.
+Advantages
+Can explore many possible employee schedules.
+Helps reduce scheduling conflicts.
+Can improve workload distribution.
+Does not require derivative calculations.
+Can be adapted to different scheduling problems.
+Limitations
+Does not guarantee the globally optimal schedule.
+Results can vary due to randomness.
+Performance depends on parameter settings and the fitness function.
+Large scheduling problems may require more computation.
+The basic program does not handle every real-world rule, such as leave requests, employee qualifications, or mandatory rest periods.
+Applications
+Hospital staff scheduling
+Factory and production shift planning
+Call center employee scheduling
+Security guard duty allocation
+Hotel and restaurant staff planning
+IT support team scheduling
+Workforce and resource management
+Role of Genetic Algorithm Components
+Component	Role in employee scheduling
+Population	Stores multiple candidate schedules.
+Chromosome	Represents one complete weekly schedule.
+Gene	Represents one employee assignment to a shift.
+Fitness function	Measures scheduling penalties and workload imbalance.
+Selection	Chooses better schedules as parents.
+Crossover	Combines parts of two schedules.
+Mutation	Changes employee assignments randomly.
+Elitism	Preserves the best schedule between generations.
+Generation	Represents one iteration of evolution.
+Termination condition	Stops when the fitness target or generation limit is reached.
+Problem / Implementation Description:
+Five employees are assigned to 21 weekly shifts: three shifts per day for seven days. The fitness function penalizes duplicate daily assignments, night-to-morning conflicts and workload imbalance.
+Code:
+Employee Shift Scheduling
+import random
+POPULATION_SIZE = 50
+GENERATIONS = 200
+MUTATION_RATE = 0.10
+
+employees = ["Amit", "Neha", "Rahul", "Priya", "Karan"]
+days = ["Monday", "Tuesday", "Wednesday", "Thursday",
+        "Friday", "Saturday", "Sunday"]
+shifts = ["Morning", "Evening", "Night"]
+
+# Create a random schedule
+def create_schedule():
+    return [
+        random.randrange(len(employees))
+        for _ in range(len(days) * len(shifts))
+    ]
+
+# Calculate schedule fitness
+def fitness(schedule):
+    penalty = 0
+    workload = [0] * len(employees)
+
+    for employee in schedule:
+        workload[employee] += 1
+
+    # Penalize assigning one employee multiple shifts per day
+    for day in range(len(days)):
+        daily = schedule[day * 3:day * 3 + 3]
+        penalty += (3 - len(set(daily))) * 100
+
+    # Penalize Night followed by Morning
+    for day in range(len(days) - 1):
+        night = schedule[day * 3 + 2]
+        morning = schedule[(day + 1) * 3]
+
+        if night == morning:
+            penalty += 50
+
+    # Encourage balanced workload
+    penalty += (max(workload) - min(workload)) * 2
+
+    return -penalty
+
+# Select a parent
+def selection(population):
+    candidates = random.sample(population, 3)
+    return max(candidates, key=fitness)[:]
+
+# Crossover
+def crossover(parent1, parent2):
+    point = random.randint(1, len(parent1) - 1)
+    return parent1[:point] + parent2[point:]
+
+# Mutation
+def mutation(schedule):
+    for i in range(len(schedule)):
+        if random.random() < MUTATION_RATE:
+            schedule[i] = random.randrange(len(employees))
+    return schedule
+
+# Genetic Algorithm
+def genetic_algorithm():
+    population = [
+        create_schedule() for _ in range(POPULATION_SIZE)
+    ]
+
+    for generation in range(GENERATIONS):
+        population.sort(key=fitness, reverse=True)
+
+        if fitness(population[0]) == 0:
+            break
+
+        new_population = [population[0][:]]
+
+        while len(new_population) < POPULATION_SIZE:
+            parent1 = selection(population)
+            parent2 = selection(population)
+
+            child = crossover(parent1, parent2)
+            child = mutation(child)
+            new_population.append(child)
+
+        population = new_population
+
+    best = max(population, key=fitness)
+    return best, generation + 1
+
+# Run the algorithm
+best_schedule, used_generations = genetic_algorithm()
+
+print("BEST EMPLOYEE SHIFT SCHEDULE")
+print("-" * 40)
+
+for day in range(len(days)):
+    print("\n" + days[day])
+
+    for shift in range(len(shifts)):
+        index = day * 3 + shift
+        employee = employees[best_schedule[index]]
+        print(shifts[shift], ":", employee)
+
+print("\nFitness Score:", fitness(best_schedule))
+print("Generations Used:", used_generations)
+Output:
+Employee Shift Scheduling
+ 
+Conclusion:
+The Genetic Algorithm was implemented successfully in Python for employee shift scheduling. The program generates candidate schedules and uses fitness evaluation, selection, crossover, mutation, and elitism to search for schedules with fewer conflicts and more balanced workloads.
+Date : 	     Teacher’s Signature : 	
+Practical No. 5: Knowledge Representation and Logical Inference Using Prolog
+Date of Performance : 	
+Aim:
+To represent simple knowledge using facts and rules in Prolog and retrieve information using queries.
+Theoretical Background:
+Definition
+Prolog (PROgramming in LOGic) is a declarative programming language widely used in Artificial Intelligence for knowledge representation, symbolic reasoning, and logical inference.
+A Prolog program consists of facts and rules. The Prolog inference engine uses these to determine whether a query is true or to find possible answers.
+Concept
+Prolog represents knowledge using three basic elements:
+Facts: Statements considered true, such as student(rahul).
+Rules: Logical relationships that derive conclusions from other facts or rules.
+Queries: Questions asked to the Prolog system to retrieve or verify information.
+Prolog uses unification to match terms and backtracking to search for alternative solutions.
+Algorithm
+Start the SWI-Prolog environment.
+Create a new Prolog source file with the .pl extension.
+Enter the facts and rules in the source file.
+Save the file.
+Load the file into the Prolog environment.
+Enter queries at the ?- prompt.
+Observe the results returned by Prolog.
+Use ; to request additional solutions when available.
+Stop the program.
+Problem / Implementation Description:
+Eight separate Prolog experiments cover basic knowledge representation, family relations, factorial, Fibonacci numbers, list operations, classification, a diagnosis example and water-jug state transitions.
+Code:
+Experiment 1: Facts, Rules and Queries
+% Facts
+student(rahul).
+student(priya).
+subject(ai).
+subject(ml).
+
+% Relationships
+studies(rahul, ai).
+studies(priya, ml).
+
+% Rule
+interested_in(X, ai) :-
+    studies(X, ai).
+Experiment 2: Family Relationship Inference
+parent(amit, neha).
+parent(amit, rohan).
+parent(neha, simran).
+parent(rohan, arjun).
+
+father(X, Y) :- parent(X, Y).
+grandparent(X, Z) :- parent(X, Y), parent(Y, Z).
+sibling(X, Y) :- parent(P, X), parent(P, Y), X \= Y.
+ancestor(X, Y) :- parent(X, Y).
+ancestor(X, Y) :- parent(X, Z), ancestor(Z, Y).
+Experiment 3: Recursive Factorial
+factorial(0, 1).
+factorial(N, F) :-
+    N > 0,
+    N1 is N - 1,
+    factorial(N1, F1),
+    F is N * F1.
+Experiment 4: Fibonacci Series
+fib(0, 0).
+fib(1, 1).
+fib(N, F) :-
+    N > 1,
+    N1 is N - 1,
+    N2 is N - 2,
+    fib(N1, F1),
+    fib(N2, F2),
+    F is F1 + F2.
+
+Experiment 5: List Operations
+member_of(X, [X|_]).
+member_of(X, [_|T]) :-
+    member_of(X, T).
+
+list_length([], 0).
+list_length([_|T], N) :-
+    list_length(T, N1),
+    N is N1 + 1.
+
+sum_list([], 0).
+sum_list([H|T], S) :-
+    sum_list(T, S1),
+    S is H + S1.
+Experiment 6: Logical Inference Using Classification
+animal(dog).
+animal(cat).
+animal(eagle).
+has_fur(dog).
+has_fur(cat).
+has_feathers(eagle).
+lays_eggs(eagle).
+
+mammal(X) :- animal(X), has_fur(X).
+bird(X) :- animal(X), has_feathers(X).
+can_fly(X) :- bird(X).
+warm_blooded(X) :- mammal(X).
+warm_blooded(X) :- bird(X).
+Experiment 7: Rule-Based Diagnosis Example
+% Educational example only
+symptom(rahul, fever).
+symptom(rahul, cough).
+symptom(priya, sneezing).
+symptom(priya, runny_nose).
+
+possible_flu(X) :-
+    symptom(X, fever),
+    symptom(X, cough).
+
+possible_cold(X) :-
+    symptom(X, sneezing),
+    symptom(X, runny_nose).
+Experiment 8: Water Jug / State-Space Reasoning
+% State: state(X,Y)
+% First jug capacity = 4 litres
+% Second jug capacity = 3 litres
+
+move(state(X,Y), state(4,Y)) :- X < 4.
+move(state(X,Y), state(X,3)) :- Y < 3.
+move(state(X,Y), state(0,Y)) :- X > 0.
+move(state(X,Y), state(X,0)) :- Y > 0.
+
+% Pour first jug into second
+move(state(X,Y), state(X1,Y1)) :-
+    X > 0, Y < 3,
+    T is min(X, 3-Y),
+    X1 is X-T,
+    Y1 is Y+T.
+
+% Pour second jug into first
+move(state(X,Y), state(X1,Y1)) :-
+    Y > 0, X < 4,
+    T is min(Y, 4-X),
+    X1 is X+T,
+    Y1 is Y-T.
+Output:
+Experiment 1: Facts, Rules and Queries
+ 
+Experiment 2: Family Relationship Inference
+ 
+Experiment 3: Recursive Factorial
+ 
+Experiment 4: Fibonacci Series
+ 
+Experiment 5: List Operations
+ 
+Experiment 6: Logical Inference Using Classification
+ 
+Experiment 7: Rule-Based Diagnosis Example
+ 
+Experiment 8: Water Jug / State-Space Reasoning
+ 
+References:
+SWI-Prolog Official Website: https://www.swi-prolog.org/
+Prolog documentation and tutorials.
+Class notes and practical reference material.
+Conclusion:
+The programs demonstrate facts, rules, queries, unification, backtracking and recursion in Prolog. Family relationships, list processing, classification and state transitions show how logical rules represent knowledge and derive answers. The supplied outputs illustrate the results of the corresponding queries.
+Date : 	     Teacher’s Signature : 	
+Practical No. 6: Fuzzy Logic Controller Design Using MATLAB
+Date of Performance : 	
+Aim:
+To design and implement a Fuzzy Logic Controller (FLC) using fuzzy sets, membership functions, a rule base, an inference engine, and defuzzification to generate an appropriate control output.
+Theoretical Background:
+Definition
+A Fuzzy Logic Controller is an intelligent control system that uses fuzzy logic and IF–THEN rules to determine an output from given input conditions. Unlike classical logic, which uses only 0 and 1, fuzzy logic allows membership values between 0 and 1.
+For example, a temperature of 28°C may belong partly to the Warm set and partly to the Hot set. This allows the controller to adjust fan speed gradually.
+Features
+Handles uncertain and imprecise inputs.
+Uses linguistic variables such as Low, Medium, and High.
+Uses membership functions to represent fuzzy sets.
+Uses IF–THEN rules for decision-making.
+Supports different inference and defuzzification methods.
+Does not always require an exact mathematical model.
+Can be applied to intelligent control and automation systems.
+Concept of Fuzzy Logic Controller
+A Fuzzy Logic Controller converts numerical inputs into fuzzy values, evaluates fuzzy rules, combines the rule outputs, and converts the result into a numerical control output.
+The main stages are
+Fuzzification.
+Rule evaluation.
+Fuzzy inference and aggregation.
+Defuzzification.
+Components
+Fuzzification
+Converts numerical input values into membership degrees of fuzzy sets.
+Membership Functions
+Define how strongly an input or output value belongs to a fuzzy set. Common types include triangular, trapezoidal, and Gaussian membership functions.
+Rule Base
+Contains IF–THEN statements describing the controller's behavior.
+Example: IF temperature is Hot, THEN fan speed is High.
+Inference Engine
+Evaluates the fuzzy rules and combines their results to determine the fuzzy output.
+Defuzzification
+Converts the fuzzy rule outputs into a numerical control value. This program uses the membership-weighted average of fixed fan-speed values.
+Working
+The controller takes room temperature as input and produces fan speed as output.
+The user provides a temperature value.
+The fuzzification stage determines its membership in Cold, Warm, and Hot sets.
+The inference engine evaluates the applicable fuzzy rules.
+The rule outputs are combined.
+Calculate the membership-weighted average to obtain the final fan speed.
+The output is displayed as a numerical percentage.
+Block Diagram
+Input Variables (e.g., temperature, speed, or error)
+↓
+Fuzzification – converts crisp inputs into fuzzy membership values
+↓
+Fuzzy Inference Engine – evaluates the fuzzy rules
+↓
+Defuzzification – converts the fuzzy result into a crisp value
+↓
+Control Output (e.g., fan speed or heater power)
+Algorithm for the Supplied MATLAB Implementation
+Start the program.
+Initialize MATLAB and clear the workspace.
+Compute the Cold, Warm and Hot membership degrees directly in MATLAB.
+Define the input variable Temperature with a range of 0–40°C.
+Use fan-speed values of 20%, 50% and 80% for the three rules.
+Create membership functions for Cold, Warm, and Hot.
+Use fixed output values for Low, Medium and High fan speed.
+Define the IF–THEN fuzzy rules.
+Provide temperature values as input.
+Evaluate the fuzzy system using the inference engine.
+Calculate the membership-weighted average of the rule output values.
+Display the output table and plot the temperature memberships and controller response.
+Stop the program.
+Advantages
+Handles uncertain and imprecise input values.
+Uses simple, understandable IF–THEN rules.
+Does not always require a mathematical model.
+Produces gradual changes in control output.
+Suitable for intelligent control systems.
+Limitations
+Membership function design may require experience.
+A large rule base increases complexity.
+Incorrect rules may produce undesirable results.
+Performance depends on the selected membership functions and rules.
+Stability and optimal performance are not automatically guaranteed.
+Applications
+Automatic fans and air conditioners.
+Washing machines.
+Industrial temperature control.
+Vehicle speed control.
+Water-level control systems.
+Robotics and intelligent automation.
+Traffic control systems.
+Problem / Implementation Description:
+Temperature is the input and fan speed is the output. The supplied MATLAB code computes three memberships and combines the fixed speed values of 20%, 50% and 80% using a weighted average.
+Code:
+Temperature-Based Fan-Speed Controller
+clc;
+clear;
+close all;
+
+% Fuzzy Logic Controller without Toolbox
+temperature = [5; 15; 20; 25; 35];
+fanSpeed = zeros(size(temperature));
+
+for i = 1:length(temperature)
+    T = temperature(i);
+    Cold = max(0,min(1,(20-T)/10));
+    Warm = max(0,min((T-10)/10,(30-T)/10));
+    Hot = max(0,min(1,(T-20)/10));
+    total = Cold + Warm + Hot;
+    if total > 0
+        fanSpeed(i) = (Cold*20 + Warm*50 + Hot*80)/total;
+    else
+        fanSpeed(i) = 50;
+    end
+end
+
+% Display numerical results
+disp(table(temperature,fanSpeed));
+
+% Observation table
+data = {'5°C','Cold','Low speed';
+    '15°C','Cold/Warm overlap','Low to medium speed';
+    '20°C','Warm','Medium speed';
+    '25°C','Warm/Hot overlap','Medium to high speed';
+    '35°C','Hot','High speed'};
+
+figure('Name','Fuzzy Logic Controller Output');
+uitable('Data',data,'ColumnName',{'Temperature', ...
+    'Expected fuzzy category','Expected fan behavior'}, ...
+    'Units','normalized','Position',[0 0 1 1]);
+
+% Plot temperature membership functions
+T = 0:0.1:40;
+figure;
+plot(T,max(0,min(1,(20-T)/10)), ...
+    T,max(0,min((T-10)/10,(30-T)/10)), ...
+    T,max(0,min(1,(T-20)/10)),'LineWidth',2);
+title('Temperature Membership Functions');
+xlabel('Temperature (°C)');
+ylabel('Membership Degree');
+legend('Cold','Warm','Hot');
+grid on;
+
+% Plot controller response
+T = (0:40)';
+C = max(0,min(1,(20-T)/10));
+W = max(0,min((T-10)/10,(30-T)/10));
+H = max(0,min(1,(T-20)/10));
+response = (C*20+W*50+H*80)./(C+W+H);
+
+figure;
+plot(T,response,'LineWidth',2);
+title('Fuzzy Logic Controller Response');
+xlabel('Temperature (°C)');
+ylabel('Fan Speed (%)');
+grid on;
+Output:
+Temperature-Based Fan-Speed Controller
+ 
+Conclusion:
+The MATLAB program uses Cold, Warm and Hot membership degrees to blend fan-speed values of 20%, 50% and 80%. The weighted-average calculation gives gradual transitions between the low, medium and high settings. The supplied output shows fan speeds of 20%, 35%, 50%, 65% and 80% for the five example temperatures.
+Date : 	     Teacher’s Signature : 	
